@@ -404,7 +404,7 @@ function validar(){
 function guardar(){
   $('guardar').disabled=true; $('guardar').textContent='Guardando…';
   if(DEMO){ setTimeout(function(){ var d=demoDatos(); d.wellness.hoy=true; d.wellness.dias.push({dia:hoyISO(),total:w.sueno+w.fatiga+w.dolor+w.estres+w.animo}); pintarWellness(d.wellness); },500); return; }
-  fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({c:CODIGO, w:w})})
+  fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({k:CODIGO, w:w})})
     .then(function(r){ return r.json(); })
     .then(function(res){ if(!res.ok) throw new Error(res.error); pintarWellness(res.wellness); })
     .catch(function(){ $('guardar').disabled=false; $('guardar').textContent='Guardar'; alert('No se ha podido guardar. Inténtalo de nuevo en un momento.'); });
@@ -440,7 +440,7 @@ montarFormulario();
 if(DEMO){ setTimeout(function(){ pintar(demoDatos()); },250); }
 else if(!CODIGO){ pintar({error:'Falta tu código personal en el enlace. Usa el enlace que te mandó Daniel.'}); }
 else {
-  fetch(API + '?api=datos&c=' + encodeURIComponent(CODIGO))
+  fetch(API + '?api=datos&k=' + encodeURIComponent(CODIGO))
     .then(function(r){ return r.json(); })
     .then(pintar)
     .catch(function(){ pintar({error:'Ahora mismo no podemos cargar tus datos. Inténtalo en unos minutos.'}); });
