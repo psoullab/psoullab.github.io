@@ -359,7 +359,7 @@ function pintarCita(d){
   if(c){
     $('citaTxt').textContent = c.dia.charAt(0).toUpperCase()+c.dia.slice(1)+' · '+c.hora+(c.con?' · con '+c.con:'')+(c.online?' · por videollamada':'');
     if(c.enlace){ $('citaVideo').href=c.enlace; $('citaVideo').classList.remove('oculto'); }
-    $('citaBtn').textContent='¿No puedes? Cambiarla'; $('citaBtn').href=wa.replace('pedir%20cita','cambiar%20mi%20cita');
+    $('citaBtn').textContent='¿No puedes? Cámbiala'; $('citaBtn').href=wa.replace('pedir%20cita','cambiar%20mi%20cita');
   } else {
     $('citaTxt').textContent='Ahora mismo no tienes ninguna cita programada.';
     $('citaBtn').textContent='Pedir cita'; $('citaBtn').href=d.reservas||wa;
