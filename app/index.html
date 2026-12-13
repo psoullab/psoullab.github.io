@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Psoul Lab · Tu espacio</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f8f4ee">
+<meta name="apple-mobile-web-app-title" content="Psoul Lab">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/app/icono.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=IBM+Plex+Mono:wght@500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --noche:#241d19; --crema:#f1e9de; --papel:#f8f4ee; --terracota:#e08a62; --teja:#a9502f;
+    --oliva:#5e6236; --linea:#e2d6c6; --tenue:#6b5b4e; --blanco:#fffdf9;
+    --serif:'Fraunces',Georgia,serif; --sans:'Manrope',system-ui,sans-serif; --mono:'IBM Plex Mono',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--papel);color:var(--noche);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+  body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+  .wrap{max-width:520px;margin:0 auto;padding:20px 16px 48px}
+  .top{display:flex;align-items:center;justify-content:space-between;padding:6px 2px 22px}
+  .marca{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;letter-spacing:.22em;color:var(--noche)}
+  .ceja{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--teja)}
+  h1{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.1;letter-spacing:-.02em;margin:6px 0 4px}
+  h2{font-family:var(--serif);font-weight:400;font-size:22px;line-height:1.2;letter-spacing:-.01em}
+  p{font-size:15px;line-height:1.55}
+  .sub{color:var(--tenue);font-size:14px}
+  .card{background:var(--blanco);border:1px solid var(--linea);border-radius:14px;padding:20px;margin-top:14px}
+  .card.noche{background:var(--noche);color:var(--crema);border-color:var(--noche)}
+  .card.noche .sub{color:#b8a897}
+  .card.noche .ceja{color:var(--terracota)}
+  .fase{display:grid;grid-template-columns:132px 1fr;gap:18px;align-items:center}
+  .fase svg{width:132px;height:132px;display:block}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .chip{font-family:var(--mono);font-size:11px;letter-spacing:.06em;padding:5px 9px;border-radius:99px;border:1px solid #4a3d34;color:var(--crema)}
+  .pasos{display:flex;gap:4px;margin-top:16px}
+  .paso{flex:1;height:4px;border-radius:2px;background:#4a3d34}
+  .paso.on{background:var(--terracota)}
+  .pasos-l{display:flex;justify-content:space-between;margin-top:6px;font-family:var(--mono);font-size:10px;color:#8f7f71}
+  .q{margin-top:16px}
+  .q label{display:flex;justify-content:space-between;font-weight:600;font-size:14px;margin-bottom:8px}
+  .q label span{font-weight:400;color:var(--tenue);font-size:12px}
+  .esc{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+  .esc.diez{grid-template-columns:repeat(11,1fr);gap:3px}
+  .esc button{font-family:var(--sans);font-size:15px;font-weight:600;height:42px;border-radius:9px;border:1px solid var(--linea);background:var(--papel);color:var(--noche);cursor:pointer}
+  .esc.diez button{font-size:13px;height:38px}
+  .esc button.sel{background:var(--noche);color:var(--crema);border-color:var(--noche)}
+  .extremos{display:flex;justify-content:space-between;font-size:11px;color:var(--tenue);margin-top:5px}
+  .toggle{display:flex;gap:6px;margin-top:8px}
+  .toggle button{flex:1;height:42px;border-radius:9px;border:1px solid var(--linea);background:var(--papel);font-family:var(--sans);font-weight:600;font-size:14px;color:var(--noche);cursor:pointer}
+  .toggle button.sel{background:var(--noche);color:var(--crema);border-color:var(--noche)}
+  input[type=number]{width:100%;height:44px;border-radius:9px;border:1px solid var(--linea);background:var(--papel);padding:0 12px;font-family:var(--sans);font-size:16px;color:var(--noche)}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;margin-top:20px;border:0;border-radius:11px;background:var(--teja);color:var(--blanco);font-family:var(--sans);font-weight:700;font-size:15px;cursor:pointer;text-decoration:none}
+  .btn:disabled{opacity:.45}
+  .btn.sec{background:transparent;color:var(--noche);border:1px solid var(--linea)}
+  .ok{display:flex;gap:12px;align-items:flex-start}
+  .barras{display:flex;align-items:flex-end;gap:4px;height:64px;margin-top:14px}
+  .barra{flex:1;background:var(--terracota);border-radius:3px 3px 0 0;min-height:3px;opacity:.85}
+  .barra.vacia{background:var(--linea)}
+  .pauta{display:grid;gap:0}
+  .pauta .item{display:grid;grid-template-columns:86px 1fr;gap:12px;padding:14px 0;border-top:1px solid var(--linea)}
+  .pauta .item:first-child{border-top:0;padding-top:4px}
+  .pauta .k{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--oliva);padding-top:3px}
+  .pauta a{color:var(--teja);font-weight:600;text-decoration:none}
+  .linea-t{position:relative;padding-left:18px;margin-top:6px}
+  .linea-t:before{content:"";position:absolute;left:4px;top:6px;bottom:6px;width:1px;background:var(--linea)}
+  .hito{position:relative;padding:9px 0}
+  .hito:before{content:"";position:absolute;left:-18px;top:15px;width:9px;height:9px;border-radius:50%;background:var(--linea)}
+  .hito.avanza:before{background:var(--terracota)}
+  .hito .f{font-family:var(--mono);font-size:11px;color:var(--tenue)}
+  .med{padding:16px 0;border-top:1px solid var(--linea)}
+  .med:first-child{border-top:0}
+  #vald{margin-top:10px}
+  .med-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .med-h strong{font-size:15px;line-height:1.3}
+  .med-h .u{font-family:var(--mono);font-size:11px;color:var(--tenue);white-space:nowrap}
+  .lado{display:grid;grid-template-columns:44px 1fr 96px;gap:10px;align-items:center;margin-top:10px}
+  .lado .l{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--oliva)}
+  .lado .v{font-size:20px;font-weight:600;letter-spacing:-.01em}
+  .lado .d{font-size:12px;color:var(--tenue);display:block;font-weight:400;margin-top:1px}
+  .lado .d b{color:var(--teja);font-weight:600}
+  .lado svg{width:96px;height:34px;display:block}
+  .sim{display:inline-block;margin-top:10px;font-family:var(--mono);font-size:11px;padding:4px 9px;border-radius:99px;background:#ecebdf;color:var(--oliva)}
+  .sim.baja{background:#f6e3d8;color:var(--teja)}
+  .mensaje{font-family:var(--serif);font-size:19px;line-height:1.4;letter-spacing:-.01em}
+  .pronto{opacity:.6}
+  .pie{margin-top:30px;text-align:center;color:var(--tenue);font-size:13px}
+  .pie .claim{font-family:var(--serif);font-size:17px;color:var(--noche);margin-bottom:6px}
+  .estado{padding:60px 8px;text-align:center}
+  .error{color:var(--teja)}
+  .oculto{display:none!important}
+  @media (max-width:360px){ .fase{grid-template-columns:1fr} .fase svg{margin:0 auto} h1{font-size:30px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="marca"><svg width="22" height="22" viewBox="0 0 140 140" aria-hidden="true"><path d="M70 10 A60 60 0 1 1 11.2 81.96" fill="none" stroke="#e08a62" stroke-width="13" stroke-linecap="round"/><circle cx="70" cy="70" r="38" fill="#e08a62"/></svg>PSOUL LAB</div>
+    <div class="ceja" id="plan"></div>
+  </div>
+
+  <div id="cargando" class="estado"><p class="sub">Cargando tu espacio…</p></div>
+  <div id="fallo" class="estado oculto"><h2>No hemos podido abrirlo</h2><p class="sub error" id="falloTxt" style="margin-top:8px"></p></div>
+
+  <main id="app" class="oculto">
+    <p class="ceja">Tu proceso</p>
+    <h1 id="saludo"></h1>
+    <p class="sub" id="desde"></p>
+
+    <!-- PROGRESO -->
+    <section class="card noche" aria-labelledby="t-fase">
+      <div class="fase">
+        <svg viewBox="0 0 140 140" id="arco" role="img" aria-label="Avance de tu proceso"></svg>
+        <div>
+          <p class="ceja" id="faseCeja"></p>
+          <h2 id="t-fase" style="margin-top:4px"></h2>
+          <p class="sub" id="faseTexto" style="margin-top:6px"></p>
+        </div>
+      </div>
+      <div class="pasos" id="pasos"></div>
+      <div class="pasos-l"><span>Calmar</span><span>Reconectar</span><span>Absorber</span><span>Producir</span><span>Tu deporte</span></div>
+      <div class="chips" id="chips"></div>
+    </section>
+
+    <!-- EVOLUCIÓN VALD -->
+    <section class="card" id="cVald">
+      <p class="ceja">Tu evolución medida</p>
+      <h2 style="margin:6px 0 4px">Lo que dicen los datos</h2>
+      <p class="sub">Medido con plataformas de fuerza VALD. Importa la tendencia, no un día suelto, y que los dos lados se parezcan.</p>
+      <div id="vald"></div>
+    </section>
+
+    <!-- FOCO -->
+    <section class="card" id="cFoco">
+      <p class="ceja">Esta semana</p>
+      <p class="mensaje" id="foco" style="margin-top:8px"></p>
+      <p class="sub" id="objetivo" style="margin-top:12px"></p>
+    </section>
+
+    <!-- WELLNESS -->
+    <section class="card" id="cWell">
+      <p class="ceja">Cómo llegas hoy</p>
+      <div id="wForm">
+        <p class="sub" style="margin-top:6px">Un minuto. Más alto es peor. Lo que nos importa no es el número de hoy, sino cómo cambia respecto a tus días normales.</p>
+        <div id="preguntas"></div>
+        <div class="q">
+          <label>¿Has entrenado hoy?</label>
+          <div class="toggle" id="entreno"><button type="button" data-v="0">No</button><button type="button" data-v="1">Sí</button></div>
+        </div>
+        <div id="bloqueEntreno" class="oculto">
+          <div class="q">
+            <label>Esfuerzo de la sesión <span>pregúntatelo 30 min después de acabar</span></label>
+            <div class="esc diez" id="srpe"></div>
+            <div class="extremos"><span>0 · reposo</span><span>10 · máximo</span></div>
+          </div>
+          <div class="q">
+            <label for="minutos">Minutos de sesión</label>
+            <input id="minutos" type="number" inputmode="numeric" min="0" max="600" placeholder="60">
+          </div>
+        </div>
+        <button class="btn" id="guardar" disabled>Guardar</button>
+      </div>
+      <div id="wHecho" class="oculto">
+        <div class="ok" style="margin-top:8px">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#5e6236"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fffdf9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <p><strong>Registrado.</strong> <span class="sub">Gracias. Mañana, otro minuto.</span></p>
+        </div>
+      </div>
+      <div id="tendencia">
+        <div class="barras" id="barras" aria-hidden="true"></div>
+        <div class="extremos"><span>hace 14 días</span><span>hoy</span></div>
+        <p class="sub" style="margin-top:8px;font-size:12px">Barra más alta = día más cargado (suma de las cinco preguntas).</p>
+      </div>
+    </section>
+
+    <!-- PAUTA -->
+    <section class="card" id="cPauta">
+      <p class="ceja">Para las otras 22 horas</p>
+      <h2 style="margin:6px 0 10px">Tu pauta de la semana</h2>
+      <div class="pauta" id="pauta"></div>
+    </section>
+
+    <!-- MENSAJE -->
+    <section class="card" id="cMsg">
+      <p class="ceja">De Daniel</p>
+      <p class="mensaje" id="mensaje" style="margin-top:8px"></p>
+    </section>
+
+    <!-- RECORRIDO -->
+    <section class="card" id="cRec">
+      <p class="ceja">Tu recorrido</p>
+      <div class="linea-t" id="recorrido"></div>
+    </section>
+
+    <!-- BIBLIOTECA -->
+    <section class="card pronto">
+      <p class="ceja">Biblioteca de ejercicios</p>
+      <p class="sub" style="margin-top:6px">Próximamente: cada ejercicio de tu plan, con vídeo, para qué sirve y cómo dosificarlo.</p>
+    </section>
+
+    <a class="btn sec" id="wa" target="_blank" rel="noopener">Escribir a Daniel por WhatsApp</a>
+
+    <div class="pie">
+      <p class="claim">Primero regular. Después apuntar.</p>
+      <p>Psoul Lab · prevención, readaptación y rendimiento</p>
+    </div>
+  </main>
+</div>
+
+<script>
+var API = 'https://script.google.com/macros/s/AKfycbwZNm_xw3tjNrGD1RvhcX8qhhwBC9IyHsAeHVu4ETD-d7P82myQIigwRAmlozCzCaJP/exec';
+var Q = new URLSearchParams(location.search);
+var CODIGO = (Q.get('c') || '').trim();
+var DEMO = Q.get('demo') === '1';
+
+var PREGUNTAS = [
+  {k:'sueno',  t:'Sueño',          a:'Dormí muy bien', b:'Dormí fatal'},
+  {k:'fatiga', t:'Fatiga',         a:'Fresco',         b:'Agotado'},
+  {k:'dolor',  t:'Dolor muscular', a:'Nada',           b:'Mucho'},
+  {k:'estres', t:'Estrés',         a:'Tranquilo',      b:'Muy estresado'},
+  {k:'animo',  t:'Ánimo',          a:'Muy bien',       b:'Muy bajo'}
+];
+var DECISION = {
+  'AVANZA':    {t:'Avanzas de fase', c:'avanza'},
+  'SIGUE':     {t:'Consolidamos donde estás', c:''},
+  'RETROCEDE': {t:'Ajustamos la carga', c:''},
+  'DERIVA':    {t:'Lo vemos con otro profesional', c:''}
+};
+var w = {entreno:null};
+
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+function arco(fase, alta){
+  // Arco abierto del logo (Regulación) que se completa con el proceso; se cierra el día del alta.
+  var R=58, cx=70, cy=70, inicio=-90, total=256;
+  var frac = alta ? 1 : (fase==null ? 0.04 : (fase+1)/5*0.92);
+  function pt(a){var r=a*Math.PI/180;return [cx+R*Math.cos(r), cy+R*Math.sin(r)]}
+  function path(desde,grados){var p1=pt(desde),p2=pt(desde+grados),large=grados>180?1:0;return 'M'+p1[0].toFixed(2)+' '+p1[1].toFixed(2)+' A'+R+' '+R+' 0 '+large+' 1 '+p2[0].toFixed(2)+' '+p2[1].toFixed(2)}
+  var g = alta ? 359.9 : total;
+  var s = '<path d="'+path(inicio,g)+'" fill="none" stroke="#4a3d34" stroke-width="10" stroke-linecap="round"/>';
+  s += '<path d="'+path(inicio,Math.max(g*frac,4))+'" fill="none" stroke="#e08a62" stroke-width="10" stroke-linecap="round"/>';
+  s += '<circle cx="70" cy="70" r="34" fill="#e08a62"/>';
+  s += '<text x="70" y="77" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="24" fill="#241d19">'+(alta?'Alta':(fase==null?'—':'F'+fase))+'</text>';
+  $('arco').innerHTML = s;
+}
+
+function pintar(d){
+  $('cargando').classList.add('oculto');
+  if(d.error){ $('falloTxt').textContent=d.error; $('fallo').classList.remove('oculto'); return; }
+  $('app').classList.remove('oculto');
+  $('plan').textContent = [d.plan, d.linea].filter(Boolean).join(' · ');
+  $('saludo').textContent = 'Hola, ' + d.nombre + '.';
+  $('desde').textContent = d.inicio ? 'En Psoul Lab desde el ' + d.inicio : '';
+
+  var f = d.fase;
+  arco(f?f.n:null, d.alta);
+  $('faseCeja').textContent = d.alta ? 'Proceso completado' : (f ? 'Fase '+f.n+' · '+f.nombre : 'Valoración');
+  $('t-fase').textContent = d.alta ? 'El círculo se cierra.' : (f ? f.claro : 'Estamos preparando tu plan');
+  $('faseTexto').textContent = d.alta ? 'Has cumplido los criterios de tu proceso. Ahora toca mantener lo ganado.' : (f ? f.texto : 'En cuanto terminemos la valoración, aquí verás en qué punto estás.');
+  var p=''; for(var i=0;i<5;i++){ p+='<div class="paso'+((d.alta||(f&&i<=f.n))?' on':'')+'"></div>'; } $('pasos').innerHTML=p;
+  var chips=[]; if(d.retest) chips.push('Próximo retest · '+d.retest);
+  if(f&&f.sub) chips.push('Ahora: '+f.sub);
+  $('chips').innerHTML = chips.map(function(c){return '<span class="chip">'+esc(c)+'</span>'}).join('');
+
+  pintarVald(d.vald||[]);
+
+  if(d.foco){ $('foco').textContent=d.foco; } else { $('cFoco').classList.add('oculto'); }
+  $('objetivo').textContent = d.objetivo ? 'Hacia dónde vamos: ' + d.objetivo : '';
+
+  var pa=d.pauta||{}, items=[];
+  if(pa.descanso) items.push(['DESCANSO', esc(pa.descanso)]);
+  if(pa.musica) items.push(['MÚSICA', pa.musicaUrl ? '<a href="'+esc(pa.musicaUrl)+'" target="_blank" rel="noopener">'+esc(pa.musica)+'</a>' : esc(pa.musica)]);
+  if(pa.lectura) items.push(['LECTURA', esc(pa.lectura)]);
+  if(items.length){ $('pauta').innerHTML = items.map(function(it){return '<div class="item"><div class="k">'+it[0]+'</div><p>'+it[1]+'</p></div>'}).join(''); }
+  else { $('cPauta').classList.add('oculto'); }
+
+  if(d.mensaje){ $('mensaje').textContent=d.mensaje; } else { $('cMsg').classList.add('oculto'); }
+
+  var rec=d.recorrido||[];
+  if(rec.length){
+    $('recorrido').innerHTML = rec.slice().reverse().map(function(r){
+      var x=DECISION[r.decision]||{t:'Semana revisada',c:''};
+      return '<div class="hito '+x.c+'"><div class="f">Semana del '+esc(r.semana)+(r.fase?' · '+esc(r.fase):'')+'</div><p>'+x.t+'</p></div>';
+    }).join('');
+  } else { $('recorrido').innerHTML='<p class="sub">Tu primera semana se cerrará el lunes. Desde entonces verás aquí cada paso.</p>'; }
+
+  $('wa').href='https://wa.me/'+d.whatsapp;
+  pintarWellness(d.wellness);
+}
+
+function num(v){ return (Math.round(v*10)/10).toLocaleString('es-ES'); }
+
+function chispa(serie){
+  if(serie.length<2) return '<svg viewBox="0 0 96 34"><circle cx="90" cy="17" r="3.5" fill="#e08a62"/></svg>';
+  var vs=serie.map(function(p){return p.valor}), mn=Math.min.apply(null,vs), mx=Math.max.apply(null,vs), r=(mx-mn)||1;
+  var pts=serie.map(function(p,i){ return [4+i*(88/(serie.length-1)), 29-((p.valor-mn)/r)*24]; });
+  var d=pts.map(function(p,i){return (i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)}).join(' ');
+  var u=pts[pts.length-1];
+  return '<svg viewBox="0 0 96 34" aria-hidden="true"><path d="'+d+'" fill="none" stroke="#e08a62" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="'+u[0].toFixed(1)+'" cy="'+u[1].toFixed(1)+'" r="3.5" fill="#a9502f"/></svg>';
+}
+
+function pintarVald(lista){
+  if(!lista.length){ $('cVald').classList.add('oculto'); return; }
+  $('vald').innerHTML = lista.map(function(m){
+    var filas = m.lados.map(function(l){
+      var s=l.serie, ult=s[s.length-1], pri=s[0], cambio='';
+      if(s.length>1 && pri.valor){ var pc=Math.round((ult.valor-pri.valor)/Math.abs(pri.valor)*100); cambio='<b>'+(pc>0?'+':'')+pc+' %</b> desde el '+esc(pri.fecha); }
+      else cambio='Primera medición · '+esc(ult.fecha);
+      var nombre = l.lado==='Dcho'?'DCHO':(l.lado==='Izdo'?'IZDO':'');
+      return '<div class="lado"><span class="l">'+nombre+'</span><div><span class="v">'+num(ult.valor)+'</span><span class="d">'+cambio+'</span></div>'+chispa(s)+'</div>';
+    }).join('');
+    var sim='';
+    var dch=m.lados.filter(function(l){return l.lado==='Dcho'})[0], izq=m.lados.filter(function(l){return l.lado==='Izdo'})[0];
+    if(dch&&izq){
+      var a=dch.serie[dch.serie.length-1], b=izq.serie[izq.serie.length-1];
+      if(a.fecha===b.fecha && a.valor>0 && b.valor>0){
+        var p=Math.round(Math.min(a.valor,b.valor)/Math.max(a.valor,b.valor)*100);
+        sim='<span class="sim'+(p<90?' baja':'')+'">Simetría entre lados · '+p+' %</span>';
+      }
+    }
+    return '<div class="med"><div class="med-h"><strong>'+esc(m.medida)+'</strong><span class="u">'+esc(m.unidad)+'</span></div>'+filas+sim+'</div>';
+  }).join('');
+}
+
+function pintarWellness(wd){
+  $('wForm').classList.toggle('oculto', !!wd.hoy);
+  $('wHecho').classList.toggle('oculto', !wd.hoy);
+  var mapa={}; (wd.dias||[]).forEach(function(x){mapa[x.dia]=x.total});
+  var h='', hoy=new Date();
+  for(var i=13;i>=0;i--){
+    var dt=new Date(hoy.getTime()-i*864e5);
+    var k=dt.getFullYear()+'-'+('0'+(dt.getMonth()+1)).slice(-2)+'-'+('0'+dt.getDate()).slice(-2);
+    var v=mapa[k];
+    h += v ? '<div class="barra" style="height:'+Math.round((v-5)/30*100+8)+'%"></div>' : '<div class="barra vacia"></div>';
+  }
+  $('barras').innerHTML=h;
+  $('tendencia').classList.toggle('oculto', !(wd.dias||[]).length);
+}
+
+function montarFormulario(){
+  $('preguntas').innerHTML = PREGUNTAS.map(function(q){
+    var b=''; for(var i=1;i<=7;i++) b+='<button type="button" data-q="'+q.k+'" data-v="'+i+'" aria-label="'+q.t+' '+i+'">'+i+'</button>';
+    return '<div class="q"><label>'+q.t+'</label><div class="esc">'+b+'</div><div class="extremos"><span>1 · '+q.a+'</span><span>7 · '+q.b+'</span></div></div>';
+  }).join('');
+  var s=''; for(var i=0;i<=10;i++) s+='<button type="button" data-q="srpe" data-v="'+i+'">'+i+'</button>'; $('srpe').innerHTML=s;
+  document.querySelectorAll('[data-q]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var q=b.getAttribute('data-q');
+      document.querySelectorAll('[data-q="'+q+'"]').forEach(function(x){x.classList.remove('sel')});
+      b.classList.add('sel'); w[q]=Number(b.getAttribute('data-v')); validar();
+    });
+  });
+  document.querySelectorAll('#entreno button').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('#entreno button').forEach(function(x){x.classList.remove('sel')});
+      b.classList.add('sel'); w.entreno = b.getAttribute('data-v')==='1';
+      $('bloqueEntreno').classList.toggle('oculto', !w.entreno); validar();
+    });
+  });
+  $('minutos').addEventListener('input',function(){ w.minutos=$('minutos').value; validar(); });
+  $('guardar').addEventListener('click',guardar);
+}
+
+function validar(){
+  var ok = PREGUNTAS.every(function(q){return w[q.k]!=null}) && w.entreno!==null && (!w.entreno || (w.srpe!=null && w.minutos!==undefined && w.minutos!==''));
+  $('guardar').disabled=!ok;
+}
+
+function guardar(){
+  $('guardar').disabled=true; $('guardar').textContent='Guardando…';
+  if(DEMO){ setTimeout(function(){ var d=demoDatos(); d.wellness.hoy=true; d.wellness.dias.push({dia:hoyISO(),total:w.sueno+w.fatiga+w.dolor+w.estres+w.animo}); pintarWellness(d.wellness); },500); return; }
+  fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({c:CODIGO, w:w})})
+    .then(function(r){ return r.json(); })
+    .then(function(res){ if(!res.ok) throw new Error(res.error); pintarWellness(res.wellness); })
+    .catch(function(){ $('guardar').disabled=false; $('guardar').textContent='Guardar'; alert('No se ha podido guardar. Inténtalo de nuevo en un momento.'); });
+}
+
+function hoyISO(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+
+function demoDatos(){
+  var dias=[], t=[19,17,18,22,16,15,17,14,15,13,14,12,13];
+  for(var i=0;i<13;i++){ if(i===4||i===9) continue; var dt=new Date(Date.now()-(13-i)*864e5); dias.push({dia:dt.getFullYear()+'-'+('0'+(dt.getMonth()+1)).slice(-2)+'-'+('0'+dt.getDate()).slice(-2), total:t[i]}); }
+  return { nombre:'Lucía', plan:'Readaptación', linea:'Endurance', inicio:'11/12/2026', alta:false,
+    fase:{n:1,nombre:'Remapeo',claro:'Reconectar',texto:'Recuperas una imagen fiable de la zona: control, percepción y movimiento ordenado, sin prisa.',sub:''},
+    objetivo:'Volver a caminar una hora por el campo sin que la espalda te pare.', retest:'23/12/2026',
+    foco:'Esta semana no buscamos fuerza: buscamos que la espalda deje de vigilar. Respiración antes de cada sesión y dos paseos de 20 minutos.',
+    mensaje:'Muy buena semana. El dolor a 24 horas ha bajado de 6 a 4: eso es exactamente lo que buscábamos. Seguimos.',
+    pauta:{descanso:'Pantallas fuera 30 minutos antes de dormir. Si te despiertas, cinco respiraciones largas antes de mirar el móvil.', musica:'Nils Frahm · Says', musicaUrl:'https://open.spotify.com/search/Nils%20Frahm%20Says', lectura:'Diez páginas al día de la novela que tengas empezada, antes de la cena. Nada de trabajo.'},
+    recorrido:[{semana:'14/12/2026',fase:'F0',decision:'SIGUE'},{semana:'21/12/2026',fase:'F1',decision:'AVANZA'}],
+    vald:[
+      {medida:'Extensión de rodilla · fuerza pico', unidad:'N/kg', lados:[
+        {lado:'Izdo', serie:[{fecha:'15/12/2026',valor:2.1},{fecha:'29/12/2026',valor:2.4},{fecha:'12/01/2027',valor:2.7}]},
+        {lado:'Dcho', serie:[{fecha:'15/12/2026',valor:2.6},{fecha:'29/12/2026',valor:2.7},{fecha:'12/01/2027',valor:2.9}]}]},
+      {medida:'Flexión plantar · fuerza', unidad:'N/kg', lados:[
+        {lado:'Izdo', serie:[{fecha:'15/12/2026',valor:14.3},{fecha:'12/01/2027',valor:15.1}]},
+        {lado:'Dcho', serie:[{fecha:'15/12/2026',valor:14.6},{fecha:'12/01/2027',valor:15.0}]}]},
+      {medida:'CMJ · altura de salto', unidad:'cm', lados:[
+        {lado:'', serie:[{fecha:'12/01/2027',valor:24.8}]}]}
+    ],
+    wellness:{hoy:false,dias:dias}, whatsapp:'34622784703' };
+}
+
+montarFormulario();
+if(DEMO){ setTimeout(function(){ pintar(demoDatos()); },250); }
+else if(!CODIGO){ pintar({error:'Falta tu código personal en el enlace. Usa el enlace que te mandó Daniel.'}); }
+else {
+  fetch(API + '?api=datos&c=' + encodeURIComponent(CODIGO))
+    .then(function(r){ return r.json(); })
+    .then(pintar)
+    .catch(function(){ pintar({error:'Ahora mismo no podemos cargar tus datos. Inténtalo en unos minutos.'}); });
+}
+</script>
+</body>
+</html>
