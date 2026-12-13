@@ -126,19 +126,17 @@
       <div class="chips" id="chips"></div>
     </section>
 
-    <!-- EVOLUCIÓN VALD -->
-    <section class="card" id="cVald">
-      <p class="ceja">Tu evolución medida</p>
-      <h2 style="margin:6px 0 4px">Lo que dicen los datos</h2>
-      <p class="sub">Medido con plataformas de fuerza VALD. Importa la tendencia, no un día suelto, y que los dos lados se parezcan.</p>
-      <div id="vald"></div>
-    </section>
-
     <!-- FOCO -->
     <section class="card" id="cFoco">
       <p class="ceja">Esta semana</p>
       <p class="mensaje" id="foco" style="margin-top:8px"></p>
       <p class="sub" id="objetivo" style="margin-top:12px"></p>
+    </section>
+
+    <!-- MENSAJE -->
+    <section class="card" id="cMsg">
+      <p class="ceja">De Daniel</p>
+      <p class="mensaje" id="mensaje" style="margin-top:8px"></p>
     </section>
 
     <!-- WELLNESS -->
@@ -184,10 +182,12 @@
       <div class="pauta" id="pauta"></div>
     </section>
 
-    <!-- MENSAJE -->
-    <section class="card" id="cMsg">
-      <p class="ceja">De Daniel</p>
-      <p class="mensaje" id="mensaje" style="margin-top:8px"></p>
+    <!-- EVOLUCIÓN VALD -->
+    <section class="card" id="cVald">
+      <p class="ceja">Tu evolución medida</p>
+      <h2 style="margin:6px 0 4px">Lo que dicen los datos</h2>
+      <p class="sub">Medido con plataformas de fuerza VALD. Importa la tendencia, no un día suelto, y que los dos lados se parezcan.</p>
+      <div id="vald"></div>
     </section>
 
     <!-- RECORRIDO -->
@@ -216,6 +216,9 @@ var API = 'https://script.google.com/macros/s/AKfycbwZNm_xw3tjNrGD1RvhcX8qhhwBC9
 var Q = new URLSearchParams(location.search);
 var CODIGO = (Q.get('c') || '').trim();
 var DEMO = Q.get('demo') === '1';
+
+// Enlace a las listas de Psoul Body Mind (perfil o lista de Spotify). Se muestra siempre en la pauta.
+var LISTAS_PBM = '';
 
 var PREGUNTAS = [
   {k:'sueno',  t:'Sueño',          a:'Dormí muy bien', b:'Dormí fatal'},
@@ -274,7 +277,8 @@ function pintar(d){
 
   var pa=d.pauta||{}, items=[];
   if(pa.descanso) items.push(['DESCANSO', esc(pa.descanso)]);
-  if(pa.musica) items.push(['MÚSICA', pa.musicaUrl ? '<a href="'+esc(pa.musicaUrl)+'" target="_blank" rel="noopener">'+esc(pa.musica)+'</a>' : esc(pa.musica)]);
+  var murl = pa.musicaUrl || LISTAS_PBM;
+  if(pa.musica || murl) items.push(['MÚSICA', (pa.musica ? (murl ? '<a href="'+esc(murl)+'" target="_blank" rel="noopener">'+esc(pa.musica)+'</a>' : esc(pa.musica)) : '') + (LISTAS_PBM ? '<br><a href="'+esc(LISTAS_PBM)+'" target="_blank" rel="noopener" style="font-weight:500;font-size:13px">Todas las listas de Psoul Body Mind →</a>' : '')]);
   if(pa.lectura) items.push(['LECTURA', esc(pa.lectura)]);
   if(items.length){ $('pauta').innerHTML = items.map(function(it){return '<div class="item"><div class="k">'+it[0]+'</div><p>'+it[1]+'</p></div>'}).join(''); }
   else { $('cPauta').classList.add('oculto'); }
