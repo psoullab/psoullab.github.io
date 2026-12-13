@@ -136,7 +136,8 @@
     <section class="card" id="cCita">
       <p class="ceja">Tu próxima cita</p>
       <p class="mensaje" id="citaTxt" style="margin-top:8px"></p>
-      <a class="btn sec" id="citaBtn" target="_blank" rel="noopener" style="margin-top:14px;height:44px"></a>
+      <a class="btn oculto" id="citaVideo" target="_blank" rel="noopener" style="margin-top:14px;height:46px">Entrar a la videollamada</a>
+      <a class="btn sec" id="citaBtn" target="_blank" rel="noopener" style="margin-top:10px;height:44px"></a>
     </section>
 
     <!-- FOCO -->
@@ -357,6 +358,7 @@ function pintarCita(d){
   var c=d.cita, wa='https://wa.me/'+d.whatsapp+'?text='+encodeURIComponent('Hola Daniel, quiero pedir cita.');
   if(c){
     $('citaTxt').textContent = c.dia.charAt(0).toUpperCase()+c.dia.slice(1)+' · '+c.hora+(c.con?' · con '+c.con:'')+(c.online?' · por videollamada':'');
+    if(c.enlace){ $('citaVideo').href=c.enlace; $('citaVideo').classList.remove('oculto'); }
     $('citaBtn').textContent='¿No puedes? Cambiarla'; $('citaBtn').href=wa.replace('pedir%20cita','cambiar%20mi%20cita');
   } else {
     $('citaTxt').textContent='Ahora mismo no tienes ninguna cita programada.';
@@ -489,13 +491,13 @@ function demoDatos(){
       {medida:'CMJ · altura de salto', unidad:'cm', lados:[
         {lado:'', serie:[{fecha:'12/01/2027',valor:24.8}]}]}
     ],
-    cita:{dia:'sábado 19/12', hora:'10:00', con:'Daniel', online:true, horas:60}, reservas:'',
+    cita:{dia:'sábado 19/12', hora:'10:00', con:'Daniel', online:true, horas:60, enlace:'https://meet.google.com/'}, reservas:'',
     hrv:{estado:'NORMAL', fecha:'13/12/2026', serie:[{valor:4.3},{valor:4.5},{valor:4.4},{valor:4.6},{valor:4.5},{valor:4.7},{valor:4.6}]},
     avisos:[{id:'m:demo', tipo:'Novedad', texto:'Tienes un cuestionario nuevo: 3 minutos sobre cómo vives el dolor. (Ejemplo: en la app real, este botón abre el cuestionario que pongas en la hoja.)', ancla:'cWell'},{id:'r:demo', tipo:'Retest', texto:'Tu retest es el 23/12/2026. Llega descansado: nada de entrenos fuertes el día antes.', ancla:'cVald'}],
     wellness:{hoy:false,dias:dias}, whatsapp:'34622784703' };
 }
 
-var VERSION_APP = '13-12 · v4';
+var VERSION_APP = '13-12 · v5';
 var VIA = 'fetch';
 function urlDatos(extra){ return API + '?api=datos&k=' + encodeURIComponent(CODIGO) + (extra||'') + '&t=' + Date.now(); }
 function viaJsonp(){
