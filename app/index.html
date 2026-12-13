@@ -132,6 +132,13 @@
       <div class="chips" id="chips"></div>
     </section>
 
+    <!-- CITA -->
+    <section class="card" id="cCita">
+      <p class="ceja">Tu próxima cita</p>
+      <p class="mensaje" id="citaTxt" style="margin-top:8px"></p>
+      <a class="btn sec" id="citaBtn" target="_blank" rel="noopener" style="margin-top:14px;height:44px"></a>
+    </section>
+
     <!-- FOCO -->
     <section class="card" id="cFoco">
       <p class="ceja">Esta semana</p>
@@ -173,6 +180,10 @@
           <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#5e6236"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fffdf9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <p><strong>Registrado.</strong> <span class="sub">Gracias. Mañana, otro minuto.</span></p>
         </div>
+      </div>
+      <div id="hrvBloque" class="oculto" style="margin-top:18px;padding-top:16px;border-top:1px solid var(--linea)">
+        <div class="med-h"><strong>Tu HRV de la mañana</strong><span class="u" id="hrvFecha"></span></div>
+        <div class="lado" style="grid-template-columns:1fr 96px"><div><span class="d" id="hrvTxt" style="font-size:14px;color:var(--noche)"></span></div><div id="hrvChispa"></div></div>
       </div>
       <div id="tendencia">
         <div class="barras" id="barras" aria-hidden="true"></div>
@@ -221,6 +232,8 @@
 var API = 'https://script.google.com/macros/s/AKfycbwZNm_xw3tjNrGD1RvhcX8qhhwBC9IyHsAeHVu4ETD-d7P82myQIigwRAmlozCzCaJP/exec';
 var Q = new URLSearchParams(location.search);
 var CODIGO = (Q.get('c') || '').trim();
+// Recuerda el código en este móvil por si un día abre psoullab.es/app/ sin el enlace completo
+try { if (CODIGO) localStorage.setItem('psoul:codigo', CODIGO); else CODIGO = (localStorage.getItem('psoul:codigo') || '').trim(); } catch(e) {}
 var DEMO = Q.get('demo') === '1';
 
 // Enlace a las listas de Psoul Body Mind (perfil o lista de Spotify). Se muestra siempre en la pauta.
@@ -243,18 +256,33 @@ var w = {entreno:null};
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 
-function arco(fase, alta){
-  // Arco abierto del logo (Regulación) que se completa con el proceso; se cierra el día del alta.
-  var R=58, cx=70, cy=70, inicio=-90, total=256;
-  var frac = alta ? 1 : (fase==null ? 0.04 : (fase+1)/5*0.92);
+function arco(fase, alta, semanas){
+  // Arco abierto del logo: 5 tramos, uno por fase. Los superados se llenan; el actual se va llenando con las semanas.
+  // Al alta el arco se cierra en círculo completo (el logo «se completa»).
+  var R=58, cx=70, cy=70, inicio=-90, hueco=7, total=256, seg=(total-4*hueco)/5;
   function pt(a){var r=a*Math.PI/180;return [cx+R*Math.cos(r), cy+R*Math.sin(r)]}
   function path(desde,grados){var p1=pt(desde),p2=pt(desde+grados),large=grados>180?1:0;return 'M'+p1[0].toFixed(2)+' '+p1[1].toFixed(2)+' A'+R+' '+R+' 0 '+large+' 1 '+p2[0].toFixed(2)+' '+p2[1].toFixed(2)}
-  var g = alta ? 359.9 : total;
-  var s = '<path d="'+path(inicio,g)+'" fill="none" stroke="#4a3d34" stroke-width="10" stroke-linecap="round"/>';
-  s += '<path d="'+path(inicio,Math.max(g*frac,4))+'" fill="none" stroke="#e08a62" stroke-width="10" stroke-linecap="round"/>';
+  var s='';
+  if(alta){ s+='<path d="'+path(inicio,359.9)+'" fill="none" stroke="#e08a62" stroke-width="10" stroke-linecap="round"/>'; }
+  else {
+    for(var i=0;i<5;i++){
+      var a=inicio+i*(seg+hueco);
+      s+='<path d="'+path(a,seg)+'" fill="none" stroke="#4a3d34" stroke-width="10" stroke-linecap="butt"/>';
+      var lleno = fase==null ? 0 : (i<fase ? 1 : (i===fase ? Math.min(0.9, 0.2+0.2*(semanas||0)) : 0));
+      if(lleno>0) s+='<path d="'+path(a,Math.max(seg*lleno,2))+'" fill="none" stroke="#e08a62" stroke-width="10" stroke-linecap="butt"/>';
+    }
+  }
   s += '<circle cx="70" cy="70" r="34" fill="#e08a62"/>';
-  s += '<text x="70" y="77" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="24" fill="#241d19">'+(alta?'Alta':(fase==null?'—':'F'+fase))+'</text>';
+  var grande = alta ? 'Alta' : (fase==null ? '—' : 'F'+fase);
+  var chico = alta ? '' : (fase!=null && semanas ? 'SEM. '+semanas : '');
+  s += '<text x="70" y="'+(chico?72:77)+'" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="24" fill="#241d19">'+grande+'</text>';
+  if(chico) s += '<text x="70" y="88" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.5" letter-spacing="1" fill="#241d19" opacity=".75">'+chico+'</text>';
   $('arco').innerHTML = s;
+}
+function semanasEnFase(rec, n){
+  if(n==null) return 0; var c=0;
+  for(var i=(rec||[]).length-1;i>=0;i--){ var m=String(rec[i].fase||'').match(/F\s*([0-4])/i); if(m && Number(m[1])===n) c++; else break; }
+  return c+1; // la semana en curso también cuenta
 }
 
 function pintar(d){
@@ -266,7 +294,7 @@ function pintar(d){
   $('desde').textContent = d.inicio ? 'En Psoul Lab desde el ' + d.inicio : '';
 
   var f = d.fase;
-  arco(f?f.n:null, d.alta);
+  arco(f?f.n:null, d.alta, f?semanasEnFase(d.recorrido,f.n):0);
   $('faseCeja').textContent = d.alta ? 'Proceso completado' : (f ? 'Fase '+f.n+' · '+f.nombre : 'Valoración');
   $('t-fase').textContent = d.alta ? 'El círculo se cierra.' : (f ? f.claro : 'Estamos preparando tu plan');
   $('faseTexto').textContent = d.alta ? 'Has cumplido los criterios de tu proceso. Ahora toca mantener lo ganado.' : (f ? f.texto : 'En cuanto terminemos la valoración, aquí verás en qué punto estás.');
@@ -276,6 +304,8 @@ function pintar(d){
   $('chips').innerHTML = chips.map(function(c){return '<span class="chip">'+esc(c)+'</span>'}).join('');
 
   pintarAvisos(d);
+  pintarCita(d);
+  pintarHrv(d.hrv);
   pintarVald(d.vald||[]);
 
   if(d.foco){ $('foco').textContent=d.foco; } else { $('cFoco').classList.add('oculto'); }
@@ -321,6 +351,28 @@ function pintarAvisos(d){
   $('avisos').querySelectorAll('.x').forEach(function(b){
     b.addEventListener('click',function(){ var a=lista[Number(b.getAttribute('data-i'))]; guardado(pref+'cerrado:'+huella(a.id),'1'); b.parentNode.remove(); });
   });
+}
+
+function pintarCita(d){
+  var c=d.cita, wa='https://wa.me/'+d.whatsapp+'?text='+encodeURIComponent('Hola Daniel, quiero pedir cita.');
+  if(c){
+    $('citaTxt').textContent = c.dia.charAt(0).toUpperCase()+c.dia.slice(1)+' · '+c.hora+(c.con?' · con '+c.con:'')+(c.online?' · por videollamada':'');
+    $('citaBtn').textContent='¿No puedes? Cambiarla'; $('citaBtn').href=wa.replace('pedir%20cita','cambiar%20mi%20cita');
+  } else {
+    $('citaTxt').textContent='Ahora mismo no tienes ninguna cita programada.';
+    $('citaBtn').textContent='Pedir cita'; $('citaBtn').href=d.reservas||wa;
+  }
+}
+function pintarHrv(h){
+  if(!h||!h.serie||!h.serie.length){ $('hrvBloque').classList.add('oculto'); return; }
+  $('hrvBloque').classList.remove('oculto');
+  var e=String(h.estado||'').toUpperCase(), t;
+  if(/SIN BASE/.test(e)){ var m=e.match(/\((\d+)\/(\d+)\)/); t='Estamos construyendo tu línea base'+(m?' ('+m[1]+' de '+m[2]+' mediciones)':'')+'. Sigue midiendo cada mañana.'; }
+  else if(/TENDENCIA BAJA/.test(e)) t='Varios días por debajo de tu rango. Esta semana ajustamos la carga.';
+  else if(/BAJ/.test(e)) t='Hoy estás algo por debajo de tu rango. Un día suelto no cambia nada.';
+  else if(/ALT/.test(e)) t='Por encima de tu rango habitual. Lo revisamos junto a tu wellness.';
+  else t='Dentro de tu rango normal.';
+  $('hrvTxt').textContent=t; $('hrvFecha').textContent=h.fecha||''; $('hrvChispa').innerHTML=chispa(h.serie);
 }
 
 function num(v){ return (Math.round(v*10)/10).toLocaleString('es-ES'); }
@@ -437,11 +489,13 @@ function demoDatos(){
       {medida:'CMJ · altura de salto', unidad:'cm', lados:[
         {lado:'', serie:[{fecha:'12/01/2027',valor:24.8}]}]}
     ],
+    cita:{dia:'sábado 19/12', hora:'10:00', con:'Daniel', online:true, horas:60}, reservas:'',
+    hrv:{estado:'NORMAL', fecha:'13/12/2026', serie:[{valor:4.3},{valor:4.5},{valor:4.4},{valor:4.6},{valor:4.5},{valor:4.7},{valor:4.6}]},
     avisos:[{id:'m:demo', tipo:'Novedad', texto:'Tienes un cuestionario nuevo: 3 minutos sobre cómo vives el dolor. (Ejemplo: en la app real, este botón abre el cuestionario que pongas en la hoja.)', ancla:'cWell'},{id:'r:demo', tipo:'Retest', texto:'Tu retest es el 23/12/2026. Llega descansado: nada de entrenos fuertes el día antes.', ancla:'cVald'}],
     wellness:{hoy:false,dias:dias}, whatsapp:'34622784703' };
 }
 
-var VERSION_APP = '13-12 · v3';
+var VERSION_APP = '13-12 · v4';
 var VIA = 'fetch';
 function urlDatos(extra){ return API + '?api=datos&k=' + encodeURIComponent(CODIGO) + (extra||'') + '&t=' + Date.now(); }
 function viaJsonp(){
