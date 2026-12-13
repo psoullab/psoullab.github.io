@@ -92,6 +92,11 @@
   .pie .claim{font-family:var(--serif);font-size:17px;color:var(--noche);margin-bottom:6px}
   .estado{padding:60px 8px;text-align:center}
   .error{color:var(--teja)}
+  .aviso{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start;background:var(--terracota);color:var(--noche);border-radius:14px;padding:14px 14px 14px 16px;margin-top:12px}
+  .aviso .ceja{color:var(--noche);opacity:.75}
+  .aviso p{font-size:15px;font-weight:600;line-height:1.4;margin-top:3px}
+  .aviso a.ir{display:inline-block;margin-top:8px;font-weight:700;font-size:14px;color:var(--noche);text-decoration:underline;text-underline-offset:3px}
+  .aviso .x{border:0;background:transparent;font-size:22px;line-height:1;color:var(--noche);cursor:pointer;padding:2px 4px;opacity:.7}
   .oculto{display:none!important}
   @media (max-width:360px){ .fase{grid-template-columns:1fr} .fase svg{margin:0 auto} h1{font-size:30px} }
 </style>
@@ -110,6 +115,7 @@
     <p class="ceja">Tu proceso</p>
     <h1 id="saludo"></h1>
     <p class="sub" id="desde"></p>
+    <div id="avisos" aria-live="polite"></div>
 
     <!-- PROGRESO -->
     <section class="card noche" aria-labelledby="t-fase">
@@ -143,7 +149,7 @@
     <section class="card" id="cWell">
       <p class="ceja">Cómo llegas hoy</p>
       <div id="wForm">
-        <p class="sub" style="margin-top:6px">Un minuto. Más alto es peor. Lo que nos importa no es el número de hoy, sino cómo cambia respecto a tus días normales.</p>
+        <p class="sub" style="margin-top:6px">Un minuto. Más alto es mejor. Lo que nos importa no es el número de hoy, sino cómo cambia respecto a tus días normales.</p>
         <div id="preguntas"></div>
         <div class="q">
           <label>¿Has entrenado hoy?</label>
@@ -171,7 +177,7 @@
       <div id="tendencia">
         <div class="barras" id="barras" aria-hidden="true"></div>
         <div class="extremos"><span>hace 14 días</span><span>hoy</span></div>
-        <p class="sub" style="margin-top:8px;font-size:12px">Barra más alta = día más cargado (suma de las cinco preguntas).</p>
+        <p class="sub" style="margin-top:8px;font-size:12px">Barra más alta = mejor día (suma de las cinco preguntas).</p>
       </div>
     </section>
 
@@ -218,14 +224,13 @@ var CODIGO = (Q.get('c') || '').trim();
 var DEMO = Q.get('demo') === '1';
 
 // Enlace a las listas de Psoul Body Mind (perfil o lista de Spotify). Se muestra siempre en la pauta.
-var LISTAS_PBM = 'https://open.spotify.com/playlist/7vjHPZxIKiQhaf4Wlcs2ds';
 
 var PREGUNTAS = [
-  {k:'sueno',  t:'Sueño',          a:'Dormí muy bien', b:'Dormí fatal'},
-  {k:'fatiga', t:'Fatiga',         a:'Fresco',         b:'Agotado'},
-  {k:'dolor',  t:'Dolor muscular', a:'Nada',           b:'Mucho'},
-  {k:'estres', t:'Estrés',         a:'Tranquilo',      b:'Muy estresado'},
-  {k:'animo',  t:'Ánimo',          a:'Muy bien',       b:'Muy bajo'}
+  {k:'sueno',  t:'Sueño',          a:'Dormí fatal',    b:'Dormí muy bien'},
+  {k:'fatiga', t:'Fatiga',         a:'Agotado',        b:'Fresco'},
+  {k:'dolor',  t:'Dolor muscular', a:'Mucho',          b:'Nada'},
+  {k:'estres', t:'Estrés',         a:'Muy estresado',  b:'Tranquilo'},
+  {k:'animo',  t:'Ánimo',          a:'Muy bajo',       b:'Muy bien'}
 ];
 var DECISION = {
   'AVANZA':    {t:'Avanzas de fase', c:'avanza'},
@@ -270,6 +275,7 @@ function pintar(d){
   if(f&&f.sub) chips.push('Ahora: '+f.sub);
   $('chips').innerHTML = chips.map(function(c){return '<span class="chip">'+esc(c)+'</span>'}).join('');
 
+  pintarAvisos(d);
   pintarVald(d.vald||[]);
 
   if(d.foco){ $('foco').textContent=d.foco; } else { $('cFoco').classList.add('oculto'); }
@@ -277,8 +283,8 @@ function pintar(d){
 
   var pa=d.pauta||{}, items=[];
   if(pa.descanso) items.push(['DESCANSO', esc(pa.descanso)]);
-  var murl = pa.musicaUrl || LISTAS_PBM;
-  if(pa.musica || murl) items.push(['MÚSICA', (pa.musica ? (murl ? '<a href="'+esc(murl)+'" target="_blank" rel="noopener">'+esc(pa.musica)+'</a>' : esc(pa.musica)) : '') + (LISTAS_PBM ? '<br><a href="'+esc(LISTAS_PBM)+'" target="_blank" rel="noopener" style="font-weight:500;font-size:13px">Todas las listas de Psoul Body Mind →</a>' : '')]);
+  var murl = pa.musicaUrl || '';
+  if(pa.musica) items.push(['MÚSICA', murl ? '<a href="'+esc(murl)+'" target="_blank" rel="noopener">'+esc(pa.musica)+' →</a>' : esc(pa.musica)]);
   if(pa.lectura) items.push(['LECTURA', esc(pa.lectura)]);
   if(items.length){ $('pauta').innerHTML = items.map(function(it){return '<div class="item"><div class="k">'+it[0]+'</div><p>'+it[1]+'</p></div>'}).join(''); }
   else { $('cPauta').classList.add('oculto'); }
@@ -295,6 +301,26 @@ function pintar(d){
 
   $('wa').href='https://wa.me/'+d.whatsapp;
   pintarWellness(d.wellness);
+}
+
+/* ── Avisos de arriba ── */
+function guardado(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
+function huella(t){ var h=0; t=String(t||''); for(var i=0;i<t.length;i++){ h=(h*31+t.charCodeAt(i))|0; } return String(h); }
+function pintarAvisos(d){
+  var lista=(d.avisos||[]).slice(), pref='psoul:'+(CODIGO||'demo')+':';
+  // Cambios que detecta el propio móvil: mensaje de Daniel, foco o pauta distintos a la última visita
+  var ahora=huella([d.mensaje,d.foco,(d.pauta||{}).descanso,(d.pauta||{}).musica,(d.pauta||{}).lectura].join('|'));
+  var antes=guardado(pref+'contenido');
+  if(antes && antes!==ahora) lista.unshift({id:'c:'+ahora, tipo:'Novedad', texto:'Daniel ha actualizado tu semana: foco, mensaje o pauta.', ancla:'cFoco'});
+  guardado(pref+'contenido', ahora);
+  lista = lista.filter(function(a){ return guardado(pref+'cerrado:'+huella(a.id))!=='1'; });
+  $('avisos').innerHTML = lista.map(function(a,i){
+    var ir = a.url ? '<a class="ir" href="'+esc(a.url)+'" target="_blank" rel="noopener">Abrir →</a>' : (a.ancla ? '<a class="ir" href="#'+esc(a.ancla)+'">Ver →</a>' : '');
+    return '<div class="aviso" role="status"><div><p class="ceja">'+esc(a.tipo||'Novedad')+'</p><p>'+esc(a.texto)+'</p>'+ir+'</div><button class="x" type="button" aria-label="Cerrar aviso" data-i="'+i+'">×</button></div>';
+  }).join('');
+  $('avisos').querySelectorAll('.x').forEach(function(b){
+    b.addEventListener('click',function(){ var a=lista[Number(b.getAttribute('data-i'))]; guardado(pref+'cerrado:'+huella(a.id),'1'); b.parentNode.remove(); });
+  });
 }
 
 function num(v){ return (Math.round(v*10)/10).toLocaleString('es-ES'); }
@@ -387,14 +413,14 @@ function guardar(){
 function hoyISO(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 
 function demoDatos(){
-  var dias=[], t=[19,17,18,22,16,15,17,14,15,13,14,12,13];
+  var dias=[], t=[21,23,22,18,24,25,23,26,25,27,26,28,27];
   for(var i=0;i<13;i++){ if(i===4||i===9) continue; var dt=new Date(Date.now()-(13-i)*864e5); dias.push({dia:dt.getFullYear()+'-'+('0'+(dt.getMonth()+1)).slice(-2)+'-'+('0'+dt.getDate()).slice(-2), total:t[i]}); }
   return { nombre:'Lucía', plan:'Readaptación', linea:'Endurance', inicio:'11/12/2026', alta:false,
     fase:{n:1,nombre:'Remapeo',claro:'Reconectar',texto:'Recuperas una imagen fiable de la zona: control, percepción y movimiento ordenado, sin prisa.',sub:''},
     objetivo:'Volver a caminar una hora por el campo sin que la espalda te pare.', retest:'23/12/2026',
     foco:'Esta semana no buscamos fuerza: buscamos que la espalda deje de vigilar. Respiración antes de cada sesión y dos paseos de 20 minutos.',
     mensaje:'Muy buena semana. El dolor a 24 horas ha bajado de 6 a 4: eso es exactamente lo que buscábamos. Seguimos.',
-    pauta:{descanso:'Pantallas fuera 30 minutos antes de dormir. Si te despiertas, cinco respiraciones largas antes de mirar el móvil.', musica:'Nils Frahm · Says', musicaUrl:'https://open.spotify.com/search/Nils%20Frahm%20Says', lectura:'Diez páginas al día de la novela que tengas empezada, antes de la cena. Nada de trabajo.'},
+    pauta:{descanso:'Pantallas fuera 30 minutos antes de dormir. Si te despiertas, cinco respiraciones largas antes de mirar el móvil.', musica:'F Major · Hania Rani', musicaUrl:'https://open.spotify.com/track/768QnTZVvJ4DUDeouU98fk', lectura:'Diez páginas al día de la novela que tengas empezada, antes de la cena. Nada de trabajo.'},
     recorrido:[{semana:'14/12/2026',fase:'F0',decision:'SIGUE'},{semana:'21/12/2026',fase:'F1',decision:'AVANZA'}],
     vald:[
       {medida:'Extensión de rodilla · fuerza pico', unidad:'N/kg', lados:[
@@ -406,6 +432,7 @@ function demoDatos(){
       {medida:'CMJ · altura de salto', unidad:'cm', lados:[
         {lado:'', serie:[{fecha:'12/01/2027',valor:24.8}]}]}
     ],
+    avisos:[{id:'m:demo', tipo:'Novedad', texto:'Tienes un cuestionario nuevo: 3 minutos sobre cómo vives el dolor.', url:'https://forms.gle/'},{id:'r:demo', tipo:'Retest', texto:'Tu retest es el 23/12/2026. Llega descansado: nada de entrenos fuertes el día antes.', ancla:'cVald'}],
     wellness:{hoy:false,dias:dias}, whatsapp:'34622784703' };
 }
 
