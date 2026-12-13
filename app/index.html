@@ -404,8 +404,13 @@ function validar(){
 function guardar(){
   $('guardar').disabled=true; $('guardar').textContent='Guardando…';
   if(DEMO){ setTimeout(function(){ var d=demoDatos(); d.wellness.hoy=true; d.wellness.dias.push({dia:hoyISO(),total:w.sueno+w.fatiga+w.dolor+w.estres+w.animo}); pintarWellness(d.wellness); },500); return; }
-  fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({k:CODIGO, w:w})})
-    .then(function(r){ return r.json(); })
+  var cuerpo = JSON.stringify({k:CODIGO, w:w});
+  var envio = VIA === 'jsonp'
+    ? fetch(API, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: cuerpo})
+        .then(function(){ return new Promise(function(r){ setTimeout(r, 1500); }); })
+        .then(viaJsonp).then(function(d){ if(!d.wellness || !d.wellness.hoy) throw new Error('No consta'); return {ok:true, wellness:d.wellness}; })
+    : fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: cuerpo}).then(function(r){ return r.json(); });
+  envio
     .then(function(res){ if(!res.ok) throw new Error(res.error); pintarWellness(res.wellness); })
     .catch(function(){ $('guardar').disabled=false; $('guardar').textContent='Guardar'; alert('No se ha podido guardar. Inténtalo de nuevo en un momento.'); });
 }
@@ -436,14 +441,39 @@ function demoDatos(){
     wellness:{hoy:false,dias:dias}, whatsapp:'34622784703' };
 }
 
+var VERSION_APP = '13-12 · v3';
+var VIA = 'fetch';
+function urlDatos(extra){ return API + '?api=datos&k=' + encodeURIComponent(CODIGO) + (extra||'') + '&t=' + Date.now(); }
+function viaJsonp(){
+  return new Promise(function(ok, ko){
+    var cb = 'psoulCb' + Date.now(), s = document.createElement('script'), fin = setTimeout(function(){ limpiar(); ko(new Error('JSONP: sin respuesta')); }, 15000);
+    function limpiar(){ clearTimeout(fin); try{ delete window[cb]; }catch(e){ window[cb]=undefined; } if(s.parentNode) s.parentNode.removeChild(s); }
+    window[cb] = function(d){ limpiar(); ok(d); };
+    s.onerror = function(){ limpiar(); ko(new Error('JSONP: no se pudo cargar')); };
+    s.src = urlDatos('&cb=' + cb);
+    document.head.appendChild(s);
+  });
+}
+function cargarDatos(){
+  var detalle = '';
+  fetch(urlDatos())
+    .then(function(r){ return r.text(); })
+    .then(function(t){ try { return JSON.parse(t); } catch(e){ throw new Error('Respuesta no válida: ' + t.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,90)); } })
+    .catch(function(e){ detalle = 'fetch → ' + (e && e.message || e); VIA = 'jsonp'; return viaJsonp(); })
+    .then(pintar)
+    .catch(function(e){
+      pintar({error:'Ahora mismo no podemos cargar tus datos. Inténtalo en unos minutos.'});
+      var d = document.createElement('p'); d.className = 'sub'; d.style.cssText = 'margin-top:14px;font-size:11px;font-family:var(--mono)';
+      d.textContent = 'Detalle técnico (para Daniel) · ' + VERSION_APP + ' · ' + detalle + ' · ' + (e && e.message || e);
+      $('fallo').appendChild(d);
+    });
+}
+
 montarFormulario();
 if(DEMO){ setTimeout(function(){ pintar(demoDatos()); },250); }
 else if(!CODIGO){ pintar({error:'Falta tu código personal en el enlace. Usa el enlace que te mandó Daniel.'}); }
 else {
-  fetch(API + '?api=datos&k=' + encodeURIComponent(CODIGO))
-    .then(function(r){ return r.json(); })
-    .then(pintar)
-    .catch(function(){ pintar({error:'Ahora mismo no podemos cargar tus datos. Inténtalo en unos minutos.'}); });
+  cargarDatos();
 }
 </script>
 </body>
