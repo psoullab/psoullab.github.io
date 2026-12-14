@@ -88,6 +88,11 @@
   .sim.baja{background:#f6e3d8;color:var(--teja)}
   .mensaje{font-family:var(--serif);font-size:19px;line-height:1.4;letter-spacing:-.01em}
   .pronto{opacity:.6}
+  .lab-links{display:grid;gap:0;margin-top:8px}
+  .lab-links a{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-top:1px solid var(--linea);color:var(--noche);text-decoration:none;font-weight:600;font-size:15px}
+  .lab-links a:first-child{border-top:0}
+  .lab-links a span{color:var(--teja)}
+  .nota-comp{font-size:12px;color:var(--tenue);margin-top:8px;text-align:center}
   .pie{margin-top:30px;text-align:center;color:var(--tenue);font-size:13px}
   .pie .claim{font-family:var(--serif);font-size:17px;color:var(--noche);margin-bottom:6px}
   .estado{padding:60px 8px;text-align:center}
@@ -220,7 +225,20 @@
       <p class="sub" style="margin-top:6px">Próximamente: cada ejercicio de tu plan, con vídeo, para qué sirve y cómo dosificarlo.</p>
     </section>
 
-    <a class="btn sec" id="wa" target="_blank" rel="noopener">Escribir a Daniel por WhatsApp</a>
+    <!-- PSOUL LAB: puente con la web -->
+    <section class="card" id="cLab">
+      <p class="ceja">Psoul Lab</p>
+      <p class="sub" style="margin-top:6px">Conoce más a fondo cómo trabajamos, o pásaselo a alguien a quien le pueda servir.</p>
+      <div class="lab-links">
+        <a href="/#como-funciona">Cómo trabajamos <span>→</span></a>
+        <a href="/#equipo">Quién te acompaña <span>→</span></a>
+        <a href="/#lineas">Líneas y planes <span>→</span></a>
+      </div>
+      <button class="btn" id="compartir" type="button" style="margin-top:14px">Recomendar Psoul Lab</button>
+      <p class="nota-comp" id="notaComp">Se comparte la web de Psoul Lab, nunca tu espacio personal.</p>
+    </section>
+
+    <a class="btn sec" id="wa" target="_blank" rel="noopener">Escribir a Psoul Lab por WhatsApp</a>
 
     <div class="pie">
       <p class="claim">Primero regular. Después apuntar.</p>
@@ -497,7 +515,18 @@ function demoDatos(){
     wellness:{hoy:false,dias:dias}, whatsapp:'34622784703' };
 }
 
-var VERSION_APP = '13-12 · v5';
+var VERSION_APP = '14-12 · v6';
+
+// Recomendar: comparte la web pública con marca de origen; jamás el enlace personal (?c=)
+(function(){
+  var b = document.getElementById('compartir'); if (!b) return;
+  var URL_WEB = 'https://www.psoullab.es/?utm_source=app&utm_medium=recomendacion';
+  var TXT = 'Te paso Psoul Lab: prevención, readaptación y rendimiento online, con criterio y sin prisas.';
+  b.addEventListener('click', function(){
+    if (navigator.share) { navigator.share({ title: 'Psoul Lab', text: TXT, url: URL_WEB }).catch(function(){}); return; }
+    window.open('https://wa.me/?text=' + encodeURIComponent(TXT + ' ' + URL_WEB), '_blank', 'noopener');
+  });
+})();
 var VIA = 'fetch';
 function urlDatos(extra){ return API + '?api=datos&k=' + encodeURIComponent(CODIGO) + (extra||'') + '&t=' + Date.now(); }
 function viaJsonp(){
