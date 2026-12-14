@@ -50,6 +50,8 @@ a{color:inherit}
 .nav-links{display:flex;gap:28px;font-size:15px}
 .nav-links a{text-decoration:none;color:var(--lab-muted)}
 .nav-links a:hover{color:var(--lab-ink)}
+.mi-espacio{display:none;text-decoration:none;font-size:14px;font-weight:600;color:var(--lab-accent);border:1px solid var(--lab-accent);border-radius:99px;padding:7px 14px;white-space:nowrap}
+.mi-espacio.on{display:inline-block}
 .hero-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:48px;align-items:center;padding-block:56px 88px}
 .hero-grid>*{min-width:0}
 .hero .eyebrow{color:var(--lab-accent)}
@@ -209,6 +211,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;
         <a href="#tarifas">Tarifas</a>
         <a href="#equipo">Equipo</a>
       </div>
+      <a class="mi-espacio" id="mi-espacio" href="/app/">Mi espacio</a>
     </nav>
     <div class="hero-grid" id="inicio">
       <div>
@@ -410,9 +413,9 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;
       <div class="team">
         <article class="person">
           <img src="img/daniel-gama.jpg" alt="Daniel Gama sonriendo junto a un rack de entrenamiento" width="640" height="800" loading="lazy">
-          <span class="role">Dirección técnica</span>
+          <span class="role">Director de Psoul Lab</span>
           <h3>Daniel Gama</h3>
-          <p>Fisioterapeuta y readaptador. Fundador de Homo Plasticus, donde forma a profesionales en neurociencia aplicada al movimiento, y tutor y docente en varios másteres universitarios. CEO de Moverte da Vida, centro de salud y ejercicio en Puente Genil. Medalla de plata en el Eurobasket sub-20 y corredor amateur de trail. Diseña y sigue cada plan de Psoul Lab.</p>
+          <p>Readaptador. Fundador de Homo Plasticus, donde forma a profesionales en neurociencia aplicada al movimiento, y tutor y docente en varios másteres universitarios. CEO de Moverte da Vida, centro de salud y ejercicio en Puente Genil. Medalla de plata en el Eurobasket sub-20 y corredor amateur de trail. Diseña y sigue cada plan de Psoul Lab.</p>
         </article>
         <article class="person">
           <img src="img/miguel-saenz.jpg" alt="Retrato de Miguel Sáenz" width="640" height="800" loading="lazy">
@@ -472,6 +475,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;
   </div>
 </footer>
 <script>
+// Si este móvil ya tiene un espacio de Psoul Lab guardado, la web muestra el acceso «Mi espacio»
+(function(){ try { if (localStorage.getItem('psoul:codigo')) document.getElementById('mi-espacio').classList.add('on'); } catch(e){} })();
 (function(){
   var PHONE='34622784703';
   var a=document.getElementById('wa-send'), msg=document.getElementById('form-msg');
