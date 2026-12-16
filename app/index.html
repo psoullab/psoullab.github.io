@@ -165,17 +165,17 @@
         <p class="sub" style="margin-top:6px">Un minuto. Más alto es mejor. Lo que nos importa no es el número de hoy, sino cómo cambia respecto a tus días normales.</p>
         <div id="preguntas"></div>
         <div class="q">
-          <label>¿Has entrenado hoy?</label>
+          <label>¿Entrenaste ayer?</label>
           <div class="toggle" id="entreno"><button type="button" data-v="0">No</button><button type="button" data-v="1">Sí</button></div>
         </div>
         <div id="bloqueEntreno" class="oculto">
           <div class="q">
-            <label>Esfuerzo de la sesión <span>pregúntatelo 30 min después de acabar</span></label>
+            <label>Esfuerzo de la sesión de ayer</label>
             <div class="esc diez" id="srpe"></div>
             <div class="extremos"><span>0 · reposo</span><span>10 · máximo</span></div>
           </div>
           <div class="q">
-            <label for="minutos">Minutos de sesión</label>
+            <label for="minutos">Minutos de ayer</label>
             <input id="minutos" type="number" inputmode="numeric" min="0" max="600" placeholder="60">
           </div>
         </div>
@@ -492,30 +492,30 @@ function hoyISO(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()
 function demoDatos(){
   var dias=[], t=[21,23,22,18,24,25,23,26,25,27,26,28,27];
   for(var i=0;i<13;i++){ if(i===4||i===9) continue; var dt=new Date(Date.now()-(13-i)*864e5); dias.push({dia:dt.getFullYear()+'-'+('0'+(dt.getMonth()+1)).slice(-2)+'-'+('0'+dt.getDate()).slice(-2), total:t[i]}); }
-  return { nombre:'Lucía', plan:'Readaptación', linea:'Endurance', inicio:'11/12/2026', alta:false,
+  return { nombre:'Lucía', plan:'Readaptación', linea:'Endurance', inicio:'30/11/2026', alta:false,
     fase:{n:1,nombre:'Remapeo',claro:'Reconectar',texto:'Recuperas una imagen fiable de la zona: control, percepción y movimiento ordenado, sin prisa.',sub:''},
     objetivo:'Volver a caminar una hora por el campo sin que la espalda te pare.', retest:'23/12/2026',
     foco:'Esta semana no buscamos fuerza: buscamos que la espalda deje de vigilar. Respiración antes de cada sesión y dos paseos de 20 minutos.',
     mensaje:'Muy buena semana. El dolor a 24 horas ha bajado de 6 a 4: eso es exactamente lo que buscábamos. Seguimos.',
     pauta:{descanso:'Pantallas fuera 30 minutos antes de dormir. Si te despiertas, cinco respiraciones largas antes de mirar el móvil.', musica:'F Major · Hania Rani', musicaUrl:'https://open.spotify.com/track/768QnTZVvJ4DUDeouU98fk', lectura:'Diez páginas al día de la novela que tengas empezada, antes de la cena. Nada de trabajo.'},
-    recorrido:[{semana:'14/12/2026',fase:'F0',decision:'SIGUE'},{semana:'21/12/2026',fase:'F1',decision:'AVANZA'}],
+    recorrido:[{semana:'30/11/2026',fase:'F0',decision:'SIGUE'},{semana:'07/12/2026',fase:'F1',decision:'AVANZA'}],
     vald:[
       {medida:'Extensión de rodilla · fuerza pico', unidad:'N/kg', lados:[
-        {lado:'Izdo', serie:[{fecha:'15/12/2026',valor:2.1},{fecha:'29/12/2026',valor:2.4},{fecha:'12/01/2027',valor:2.7}]},
-        {lado:'Dcho', serie:[{fecha:'15/12/2026',valor:2.6},{fecha:'29/12/2026',valor:2.7},{fecha:'12/01/2027',valor:2.9}]}]},
+        {lado:'Izdo', serie:[{fecha:'03/11/2026',valor:2.1},{fecha:'17/11/2026',valor:2.4},{fecha:'01/12/2026',valor:2.7}]},
+        {lado:'Dcho', serie:[{fecha:'03/11/2026',valor:2.6},{fecha:'17/11/2026',valor:2.7},{fecha:'01/12/2026',valor:2.9}]}]},
       {medida:'Flexión plantar · fuerza', unidad:'N/kg', lados:[
-        {lado:'Izdo', serie:[{fecha:'15/12/2026',valor:14.3},{fecha:'12/01/2027',valor:15.1}]},
-        {lado:'Dcho', serie:[{fecha:'15/12/2026',valor:14.6},{fecha:'12/01/2027',valor:15.0}]}]},
+        {lado:'Izdo', serie:[{fecha:'03/11/2026',valor:14.3},{fecha:'01/12/2026',valor:15.1}]},
+        {lado:'Dcho', serie:[{fecha:'03/11/2026',valor:14.6},{fecha:'01/12/2026',valor:15.0}]}]},
       {medida:'CMJ · altura de salto', unidad:'cm', lados:[
-        {lado:'', serie:[{fecha:'12/01/2027',valor:24.8}]}]}
+        {lado:'', serie:[{fecha:'01/12/2026',valor:24.8}]}]}
     ],
     cita:{dia:'sábado 19/12', hora:'10:00', con:'Daniel', online:true, horas:60, enlace:'https://meet.google.com/'}, reservas:'',
     hrv:{estado:'NORMAL', fecha:'13/12/2026', serie:[{valor:4.3},{valor:4.5},{valor:4.4},{valor:4.6},{valor:4.5},{valor:4.7},{valor:4.6}]},
-    avisos:[{id:'m:demo', tipo:'Novedad', texto:'Tienes un cuestionario nuevo: 3 minutos sobre cómo vives el dolor. (Ejemplo: en la app real, este botón abre el cuestionario que pongas en la hoja.)', ancla:'cWell'},{id:'r:demo', tipo:'Retest', texto:'Tu retest es el 23/12/2026. Llega descansado: nada de entrenos fuertes el día antes.', ancla:'cVald'}],
+    avisos:[{id:'m:demo', tipo:'Novedad', texto:'Tienes un cuestionario nuevo: 3 minutos sobre cómo vives el dolor.', ancla:'cWell'},{id:'r:demo', tipo:'Retest', texto:'Tu retest es el 23/12/2026. Llega descansado: nada de entrenos fuertes el día antes.', ancla:'cVald'}],
     wellness:{hoy:false,dias:dias}, whatsapp:'34622784703' };
 }
 
-var VERSION_APP = '14-12 · v6';
+var VERSION_APP = '16-12 · v8';
 
 // Recomendar: comparte la web pública con marca de origen; jamás el enlace personal (?c=)
 (function(){
