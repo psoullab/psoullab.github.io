@@ -60,7 +60,7 @@
   .ok{display:flex;gap:12px;align-items:flex-start}
   .barras{display:flex;align-items:flex-end;gap:4px;height:64px;margin-top:14px}
   .barra{flex:1;background:var(--terracota);border-radius:3px 3px 0 0;min-height:3px;opacity:.85}
-  .barra.vacia{background:var(--linea)}
+  .barra.vacia{background:none;opacity:1;min-height:0;height:0!important;border-top:2px dotted var(--linea);border-radius:0}
   .pauta{display:grid;gap:0}
   .pauta .item{display:grid;grid-template-columns:86px 1fr;gap:12px;padding:14px 0;border-top:1px solid var(--linea)}
   .pauta .item:first-child{border-top:0;padding-top:4px}
@@ -190,11 +190,12 @@
       <div id="hrvBloque" class="oculto" style="margin-top:18px;padding-top:16px;border-top:1px solid var(--linea)">
         <div class="med-h"><strong>Tu HRV de la mañana</strong><span class="u" id="hrvFecha"></span></div>
         <div class="lado" style="grid-template-columns:1fr 96px"><div><span class="d" id="hrvTxt" style="font-size:14px;color:var(--noche)"></span></div><div id="hrvChispa"></div></div>
+        <p class="sub" style="margin-top:6px;font-size:12px">Línea más alta = mejor recuperación. Es independiente del wellness de abajo.</p>
       </div>
       <div id="tendencia">
         <div class="barras" id="barras" aria-hidden="true"></div>
         <div class="extremos"><span>hace 14 días</span><span>hoy</span></div>
-        <p class="sub" style="margin-top:8px;font-size:12px">Barra más alta = mejor día (suma de las cinco preguntas).</p>
+        <p class="sub" style="margin-top:8px;font-size:12px">Barra más alta = mejor día (suma de las cinco preguntas). Línea de puntos = día sin registrar.</p>
       </div>
     </section>
 
@@ -392,7 +393,9 @@ function pintarHrv(h){
   else if(/BAJ/.test(e)) t='Hoy estás algo por debajo de tu rango. Un día suelto no cambia nada.';
   else if(/ALT/.test(e)) t='Por encima de tu rango habitual. Lo revisamos junto a tu wellness.';
   else t='Dentro de tu rango normal.';
-  $('hrvTxt').textContent=t; $('hrvFecha').textContent=h.fecha||''; $('hrvChispa').innerHTML=chispa(h.serie);
+  var hoyTxt=(function(d){return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear()})(new Date());
+  if(h.fecha && h.fecha!==hoyTxt) t+=' (Medición del '+h.fecha.slice(0,5)+'; la de hoy aparece cuando se procese.)';
+  $('hrvTxt').textContent=t; $('hrvFecha').textContent=h.fecha?('del '+h.fecha.slice(0,5)):''; $('hrvChispa').innerHTML=chispa(h.serie);
 }
 
 function num(v){ return (Math.round(v*10)/10).toLocaleString('es-ES'); }
@@ -515,7 +518,7 @@ function demoDatos(){
     wellness:{hoy:false,dias:dias}, whatsapp:'34622784703' };
 }
 
-var VERSION_APP = '16-12 · v8';
+var VERSION_APP = '17-12 · v9';
 
 // Recomendar: comparte la web pública con marca de origen; jamás el enlace personal (?c=)
 (function(){
