@@ -116,6 +116,10 @@ section{padding-block:96px}
 .price li::before{content:"";position:absolute;left:0;top:.62em;width:9px;height:9px;border-radius:50%;background:var(--accent)}
 .price .quarter{font-family:var(--f-mono);font-size:13px;letter-spacing:.06em;color:var(--muted);margin-top:-10px}
 .price .note{font-size:14px;color:var(--muted)}
+.price.member{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.member-head{display:flex;flex-direction:column;gap:14px}
+.member-head p{color:var(--muted);font-size:16px}
+.price.member ul{border-top:0;padding-top:0;border-left:1px solid var(--line);padding-left:28px}
 .price-foot{margin-top:28px;color:var(--muted);font-size:15px;display:flex;flex-wrap:wrap;gap:8px 28px}
 .lines{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .line{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:32px 28px;display:grid;gap:16px;align-content:start}
@@ -183,7 +187,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;
 @media (max-width:860px){
   .hero-grid,.sym-grid{grid-template-columns:1fr}
   .symbol-big{max-width:220px;justify-self:start;order:-1}
-  .paths,.prices,.team{grid-template-columns:1fr}
+  .paths,.prices,.team,.price.member{grid-template-columns:1fr}
+  .price.member ul{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:18px}
   .path,.path+.path{padding:24px 0;border-left:0;border-bottom:1px solid var(--line)}
   .step{grid-template-columns:1fr;gap:14px}
   .rodt{grid-template-columns:repeat(2,1fr)}
@@ -208,7 +213,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;
         <a href="#servicios">Servicios</a>
         <a href="#lineas">Líneas</a>
         <a href="#como-funciona">Cómo funciona</a>
-        <a href="#tarifas">Tarifas</a>
+        <a href="#tarifas">Planes</a>
         <a href="#equipo">Equipo</a>
       </div>
       <a class="mi-espacio" id="mi-espacio" href="/app/">Mi espacio</a>
@@ -354,16 +359,14 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;
   <section class="how" id="tarifas">
     <div class="wrap">
       <div class="sec-head">
-        <p class="eyebrow">Tarifas</p>
-        <h2>Tres planes. Nada más.</h2>
-        <p>Todos incluyen la valoración inicial. La contratación es trimestral, porque cualquier cambio real necesita al menos tres meses. Precios con IVA incluido.</p>
+        <p class="eyebrow">Planes</p>
+        <h2>Tres planes y un equipo.</h2>
+        <p>Todos los planes empiezan con una valoración. La contratación es trimestral, porque cualquier cambio real necesita al menos tres meses. Las condiciones te las contamos en la valoración, según lo que necesites.</p>
       </div>
       <div class="prices">
         <article class="price">
           <span class="tag">PREVENCIÓN</span>
           <h3>Para no lesionarte</h3>
-          <p class="amount">99 €<small>/ mes</small></p>
-          <p class="quarter">297 € por trimestre</p>
           <ul>
             <li>Valoración objetiva inicial</li>
             <li>Plan de prevención online adaptado a tu deporte</li>
@@ -374,8 +377,6 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;
         <article class="price featured">
           <span class="tag">READAPTACIÓN</span>
           <h3>Para volver</h3>
-          <p class="amount">290 €<small>/ mes</small></p>
-          <p class="quarter">870 € por trimestre</p>
           <ul>
             <li>Valoración objetiva inicial y por fase</li>
             <li>Readaptación por fases y criterios</li>
@@ -388,8 +389,6 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;
         <article class="price">
           <span class="tag">RENDIMIENTO</span>
           <h3>Para rendir sin romperte</h3>
-          <p class="amount">210 €<small>/ mes</small></p>
-          <p class="quarter">630 € por trimestre</p>
           <ul>
             <li>Valoración objetiva inicial</li>
             <li>Planificación de fuerza y transferencia a tu deporte, coordinada con tu club o tu entrenador</li>
@@ -399,8 +398,21 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;
           </ul>
         </article>
       </div>
-      <p class="price-foot"><span>IVA INCLUIDO</span><span>CONTRATACIÓN TRIMESTRAL</span><span>VALORACIÓN INCLUIDA</span><span>100 % ONLINE</span></p>
-      <p class="deposit"><strong>Plazas para enero.</strong> La plaza se reserva con una señal del 10 % del trimestre (30 € en Prevención, 63 € en Rendimiento y 87 € en Readaptación). Se descuenta del primer pago y no se devuelve una vez hecha la valoración.<br>El trimestre se paga por adelantado o en dos pagos: 50 % el primer mes y 50 % el segundo. El tercer mes no se paga. Por Bizum o transferencia.</p>
+      <p class="price-foot"><span>CONTRATACIÓN TRIMESTRAL</span><span>VALORACIÓN INCLUIDA</span><span>100 % ONLINE</span></p>
+      <article class="price member">
+        <div class="member-head">
+          <span class="tag">EQUIPO ENDURANCE · MEMBRESÍA</span>
+          <h3>Para correr con plan</h3>
+          <p>Para corredores y corredoras de asfalto y trail que quieren entrenar la carrera con criterio, sin un plan completo de fuerza o readaptación.</p>
+        </div>
+        <ul>
+          <li>Planificación de carrera por objetivos: rodajes, series, cuestas y tiradas</li>
+          <li>Sesiones en la app y en tu reloj COROS</li>
+          <li>Ajustes según cómo asimilas la carga</li>
+          <li>Si necesitas fuerza, prevención o volver de una lesión, pasas al plan que te encaje</li>
+        </ul>
+      </article>
+      <p class="deposit"><strong>Plazas para enero.</strong> Empezamos siempre por una valoración. Pídela por WhatsApp y te contamos qué plan te encaja y cómo empezar.</p>
     </div>
   </section>
 
